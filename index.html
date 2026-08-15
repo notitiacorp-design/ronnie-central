@@ -135,7 +135,7 @@ function render(){
     const tr=document.createElement('tr');
     tr.innerHTML=
       '<td class="prod-name">'+esc(p.name)+'</td>'+
-      '<td>'+eur(p.prices.price)+'</td>'+
+      '<td>'+eur((p.prices&&p.prices.price)||0)+'</td>'+
       '<td><a class="prod-link" href="'+esc(p.permalink)+'" target="_blank" rel="noopener">voir ↗</a></td>'+
       '<td><span class="status '+statusClass(m.status)+'" onclick="cycleStatus('+p.id+')" title="Cliquer pour changer le statut">'+statusLabel(m.status)+'</span></td>'+
       '<td><input class="link-input" value="'+esc(m.link||'')+'" placeholder="amazon.fr/dp/…" onchange="setLink('+p.id+',this.value)"></td>';
@@ -169,7 +169,7 @@ function exportCSV(){
   const head=['Nom','Prix','Lien boutique','Statut Amazon','Lien annonce'];
   const lines=products.map(p=>{
     const m=meta[p.id]||{};
-    return [p.name,eur(p.prices.price),p.permalink,statusLabel(m.status),m.link].map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(sep);
+    return [p.name,eur((p.prices&&p.prices.price)||0),p.permalink,statusLabel(m.status),m.link].map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(sep);
   });
   const csv='\ufeff'+[head.join(sep),...lines].join('\n');
   const a=document.createElement('a');
