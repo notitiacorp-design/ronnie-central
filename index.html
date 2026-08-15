@@ -89,7 +89,7 @@ footer{margin-top:40px;font-size:.75rem;color:var(--encre-2)}
 </div>
 
 <script>
-const API='https://api.allorigins.win/raw?url='+encodeURIComponent('https://ronnie-extensions.com/wp-json/wc/store/v1/products?per_page=100&page=');
+const API='catalogue.json';
 const KEY='ronnie-central-v1';
 let products=[];
 let meta={}; // id -> {status, link}
@@ -114,16 +114,9 @@ function statusClass(s){
 }
 
 async function fetchAll(){
-  const out=[];
-  for(let page=1;page<=6;page++){
-    const r=await fetch(API+page);
-    const d=await r.json();
-    if(!Array.isArray(d)||!d.length)break;
-    out.push(...d);
-    const total=parseInt(r.headers.get('X-WP-Total')||'0',10);
-    if(out.length>=total)break;
-  }
-  return out;
+  const r=await fetch(API);
+  const d=await r.json();
+  return (d&&d.products)||[];
 }
 
 function render(){
