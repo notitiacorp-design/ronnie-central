@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ronnie Extensions — Espace central</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papier:#f7f3ec;--encre:#201a14;--encre-2:#6f665a;--regle:#e2d9c8;--accent:#c84b2f;--vert:#1f7a4d;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Archivo',sans-serif;background:var(--papier);color:var(--encre);line-height:1.55;-webkit-font-smoothing:antialiased}
+header{background:var(--encre);color:var(--papier);padding:26px 28px}
+header h1{font-size:1.25rem;font-weight:500;letter-spacing:-.01em}
+header h1 span{color:#e8a05c}
+header p{font-size:.8rem;color:#b8ad9d;margin-top:4px}
+.container{max-width:1180px;margin:0 auto;padding:24px 28px 80px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0 28px}
+.card{background:#fff;border:1px solid var(--regle);border-radius:8px;padding:16px}
+.card .n{font-family:'Space Mono',monospace;font-size:1.6rem;font-weight:700}
+.card .l{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--encre-2);margin-top:2px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.toolbar input[type=text]{flex:1;min-width:220px;padding:10px 14px;border:1px solid var(--regle);border-radius:6px;font-family:inherit;font-size:.9rem;background:#fff}
+select{padding:10px 12px;border:1px solid var(--regle);border-radius:6px;font-family:inherit;font-size:.85rem;background:#fff}
+.btn{padding:10px 16px;border:none;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:500;cursor:pointer}
+.btn-dark{background:var(--encre);color:#fff}
+.btn-dark:hover{background:var(--accent)}
+.table-wrap{background:#fff;border:1px solid var(--regle);border-radius:8px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:860px}
+th{font-family:'Space Mono',monospace;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;text-align:left;padding:12px 14px;border-bottom:1px solid var(--regle);color:var(--encre-2);background:#fbf8f2;position:sticky;top:0}
+td{padding:11px 14px;border-bottom:1px solid #efe9dc;vertical-align:middle}
+tr:hover td{background:#fdfaf4}
+.prod-name{font-weight:500}
+.prod-link{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--accent);text-decoration:none}
+.status{font-family:'Space Mono',monospace;font-size:.7rem;padding:4px 9px;border-radius:20px;white-space:nowrap;cursor:pointer;border:1px solid transparent;user-select:none}
+.st-enligne{background:#e6f4ec;color:var(--vert)}
+.st-corriger{background:#fdeee9;color:var(--accent)}
+.st-supprimee{background:#f3efe7;color:var(--encre-2)}
+.st-apublier{background:#fdf6e3;color:#8a6d1a}
+.st-default{background:#f3efe7;color:var(--encre-2)}
+input.link-input{width:150px;padding:6px 9px;border:1px solid var(--regle);border-radius:5px;font-family:'Space Mono',monospace;font-size:.72rem;background:#fff}
+.hint{font-size:.78rem;color:var(--encre-2);margin:10px 2px}
+.export{display:inline-block;margin-top:18px}
+footer{margin-top:40px;font-size:.75rem;color:var(--encre-2)}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ronnie Extensions <span>— Espace central</span></h1>
+  <p>Produits de la boutique + suivi des annonces Amazon, au même endroit.</p>
+</header>
+<div class="container">
+  <div class="cards">
+    <div class="card"><div class="n" id="c-total">–</div><div class="l">Produits boutique</div></div>
+    <div class="card"><div class="n" id="c-ligne">–</div><div class="l">En ligne Amazon</div></div>
+    <div class="card"><div class="n" id="c-corriger">–</div><div class="l">À corriger</div></div>
+    <div class="card"><div class="n" id="c-suivi">–</div><div class="l">Avec lien</div></div>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" id="q" placeholder="Rechercher un produit…">
+    <select id="fStatus">
+      <option value="">Tous les statuts</option>
+      <option value="en_ligne">En ligne</option>
+      <option value="a_corriger">À corriger</option>
+      <option value="supprimee">Supprimée</option>
+      <option value="a_publier">À publier</option>
+      <option value="">Sans statut</option>
+    </select>
+    <button class="btn btn-dark" onclick="exportCSV()">Exporter CSV</button>
+  </div>
+  <div class="hint" id="loading">Chargement des produits…</div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Produit</th><th>Prix</th><th>Lien boutique</th><th>Statut Amazon</th><th>Lien annonce</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <button class="btn btn-dark export" onclick="exportCSV()">Exporter la liste (CSV)</button>
+  <footer>Les modifications (statuts, liens) sont enregistrées automatiquement sur cet appareil.</footer>
+</div>
+
+<script>
+const API='https://ronnie-extensions.com/wp-json/wc/store/v1/products?per_page=100&page=';
+const KEY='ronnie-central-v1';
+let products=[];
+let meta={}; // id -> {status, link}
+
+function eur(c){return (c/100).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,' ') + ' €';}
+
+function loadMeta(){
+  try{meta=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){meta={}}
+}
+
+function saveMeta(){
+  localStorage.setItem(KEY,JSON.stringify(meta));
+  render();
+}
+
+function statusLabel(s){
+  return {'en_ligne':'En ligne','a_corriger':'À corriger','supprimee':'Supprimée','a_publier':'À publier'}[s]||'—';
+}
+
+function statusClass(s){
+  return {'en_ligne':'st-enligne','a_corriger':'st-corriger','supprimee':'st-supprimee','a_publier':'st-apublier'}[s]||'st-default';
+}
+
+async function fetchAll(){
+  const out=[];
+  for(let page=1;page<=6;page++){
+    const r=await fetch(API+page);
+    const d=await r.json();
+    if(!Array.isArray(d)||!d.length)break;
+    out.push(...d);
+    const total=parseInt(r.headers.get('X-WP-Total')||'0',10);
+    if(out.length>=total)break;
+  }
+  return out;
+}
+
+function render(){
+  const q=(document.getElementById('q').value||'').toLowerCase();
+  const fs=document.getElementById('fStatus').value;
+  const rows=document.getElementById('rows');
+  rows.innerHTML='';
+  let nLine=0,nCorr=0,nLink=0;
+  products.forEach(p=>{
+    const m=meta[p.id]||{};
+    if(fs&&(m.status||'')!==fs)return;
+    if(q&&!(p.name||'').toLowerCase().includes(q))return;
+    if(m.status==='en_ligne')nLine++;
+    if(m.status==='a_corriger')nCorr++;
+    if(m.link)nLink++;
+    const tr=document.createElement('tr');
+    tr.innerHTML=
+      '<td class="prod-name">'+esc(p.name)+'</td>'+
+      '<td>'+eur(p.prices.price)+'</td>'+
+      '<td><a class="prod-link" href="'+esc(p.permalink)+'" target="_blank" rel="noopener">voir ↗</a></td>'+
+      '<td><span class="status '+statusClass(m.status)+'" onclick="cycleStatus('+p.id+')" title="Cliquer pour changer le statut">'+statusLabel(m.status)+'</span></td>'+
+      '<td><input class="link-input" value="'+esc(m.link||'')+'" placeholder="amazon.fr/dp/…" onchange="setLink('+p.id+',this.value)"></td>';
+    rows.appendChild(tr);
+  });
+  document.getElementById('c-total').textContent=products.length;
+  document.getElementById('c-ligne').textContent=nLine;
+  document.getElementById('c-corriger').textContent=nCorr;
+  document.getElementById('c-suivi').textContent=nLink;
+  document.getElementById('loading').textContent=products.length?products.length+' produits chargés depuis la boutique. Cliquez sur le statut pour le changer.':'Aucun produit chargé.';
+}
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+const ORDER=['en_ligne','a_corriger','supprimee','a_publier'];
+function cycleStatus(id){
+  const m=meta[id]||{};
+  const i=ORDER.indexOf(m.status||'');
+  m.status=i<0?ORDER[0]:ORDER[(i+1)%ORDER.length];
+  meta[id]=m;
+  saveMeta();
+}
+function setLink(id,val){
+  const m=meta[id]||{};
+  m.link=val.trim();
+  meta[id]=m;
+  saveMeta();
+}
+function exportCSV(){
+  const sep=';';
+  const head=['Nom','Prix','Lien boutique','Statut Amazon','Lien annonce'];
+  const lines=products.map(p=>{
+    const m=meta[p.id]||{};
+    return [p.name,eur(p.prices.price),p.permalink,statusLabel(m.status),m.link].map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(sep);
+  });
+  const csv='\ufeff'+[head.join(sep),...lines].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='ronnie-extensions-produits.csv';
+  a.click();
+}
+
+document.getElementById('q').addEventListener('input',render);
+document.getElementById('fStatus').addEventListener('change',render);
+
+(async()=>{
+  loadMeta();
+  try{
+    products=await fetchAll();
+    document.getElementById('loading').textContent='';
+  }catch(err){
+    document.getElementById('loading').textContent='Impossible de charger la boutique pour le moment.';
+  }
+  render();
+})();
+</script>
+</body>
+</html>
