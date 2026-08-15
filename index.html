@@ -89,7 +89,7 @@ footer{margin-top:40px;font-size:.75rem;color:var(--encre-2)}
 </div>
 
 <script>
-const API='https://ronnie-extensions.com/wp-json/wc/store/v1/products?per_page=100&page=';
+const API='https://api.allorigins.win/raw?url='+encodeURIComponent('https://ronnie-extensions.com/wp-json/wc/store/v1/products?per_page=100&page=');
 const KEY='ronnie-central-v1';
 let products=[];
 let meta={}; // id -> {status, link}
